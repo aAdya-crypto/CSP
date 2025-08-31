@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  websec-scanner:
+    build: .
+    container_name: websec-scanner
+    volumes:
+      # Mount reports directory
+      - ./reports:/app/reports
+      # Mount custom configuration (optional)
+      - ./config.yaml:/app/config.yaml:ro
+      # Mount custom payloads (optional)
+      - ./custom_payloads:/app/custom_payloads:ro
+    environment:
+      - PYTHONPATH=/app/src
+      - WEBSEC_CONFIG_PATH=/app/config.yaml
+    # Example commands:
+    # docker-compose run websec-scanner scan --url https://example.com --depth 2 --i-understand
+    # docker-compose run websec-scanner scan --config config.yaml
+    # docker-compose run websec-scanner init --output config.yaml
+    # docker-compose run websec-scanner validate config.yaml
+    # docker-compose run websec-scanner info
+    command: ["--help"]
+    restart: "no"
+    security_opt:
+      - no-new-privileges:true
+    read_only: false
+    tmpfs:
+      - /tmp
+      - /var/tmp
+
+  # Optional: Web UI service (if implemented)
+  # websec-webui:
+  #   build: 
+  #     context: .
+  #     dockerfile: Dockerfile.webui
+  #   container_name: websec-webui
+  #   ports:
+  #     - "5000:5000"
+  #   volumes:
+  #     - ./reports:/app/reports
+  #     - ./config.yaml:/app/config.yaml:ro
+  #   environment:
+  #     - FLASK_ENV=production
+  #     - FLASK_APP=websec_scanner.webui.app
+  #   depends_on:
+  #     - websec-scanner
+  #   restart: unless-stopped
+
+volumes:
+  reports:
+    driver: local
+
+networks:
+  default:
+    name: websec-network
+    driver: bridge

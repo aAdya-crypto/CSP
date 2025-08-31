@@ -1,0 +1,652 @@
+{% extends "base.html" %}
+
+{% block title %}Configuration - WebSec Scanner{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="text-center mb-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-4">
+        <i class="fas fa-cog text-blue-500 mr-3"></i>Scanner Configuration
+    </h1>
+    <p class="text-xl text-gray-600">Customize your vulnerability scanner settings and preferences</p>
+</div>
+
+<!-- Configuration Tabs -->
+<div class="bg-white rounded-2xl shadow-lg mb-8">
+    <div class="border-b border-gray-200">
+        <nav class="flex space-x-8 px-6" aria-label="Configuration tabs">
+            <button onclick="showTab('general')" id="tab-general" class="tab-button active py-4 px-1 border-b-2 border-blue-500 text-blue-600 font-medium">
+                <i class="fas fa-sliders-h mr-2"></i>General Settings
+            </button>
+            <button onclick="showTab('scanning')" id="tab-scanning" class="tab-button py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
+                <i class="fas fa-search mr-2"></i>Scanning Options
+            </button>
+            <button onclick="showTab('security')" id="tab-security" class="tab-button py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
+                <i class="fas fa-shield-alt mr-2"></i>Security Checks
+            </button>
+            <button onclick="showTab('advanced')" id="tab-advanced" class="tab-button py-4 px-1 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-medium">
+                <i class="fas fa-tools mr-2"></i>Advanced
+            </button>
+        </nav>
+    </div>
+    
+    <!-- Tab Content -->
+    <div class="p-6">
+        <!-- General Settings Tab -->
+        <div id="tab-content-general" class="tab-content">
+            <form id="general-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="user_agent" class="block text-sm font-medium text-gray-700 mb-2">
+                            User Agent
+                        </label>
+                        <input type="text" id="user_agent" name="user_agent" 
+                               value="WebSec Scanner/1.0"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                               placeholder="Custom user agent string">
+                        <p class="mt-1 text-sm text-gray-500">Custom user agent for HTTP requests</p>
+                    </div>
+                    
+                    <div>
+                        <label for="timeout" class="block text-sm font-medium text-gray-700 mb-2">
+                            Request Timeout (seconds)
+                        </label>
+                        <input type="number" id="timeout" name="timeout" 
+                               value="30" min="5" max="300"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Maximum time to wait for HTTP responses</p>
+                    </div>
+                    
+                    <div>
+                        <label for="max_retries" class="block text-sm font-medium text-gray-700 mb-2">
+                            Max Retries
+                        </label>
+                        <input type="number" id="max_retries" name="max_retries" 
+                               value="3" min="0" max="10"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Number of retry attempts for failed requests</p>
+                    </div>
+                    
+                    <div>
+                        <label for="delay_between_requests" class="block text-sm font-medium text-gray-700 mb-2">
+                            Delay Between Requests (ms)
+                        </label>
+                        <input type="number" id="delay_between_requests" name="delay_between_requests" 
+                               value="100" min="0" max="5000"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Delay to prevent overwhelming target servers</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="custom_headers" class="block text-sm font-medium text-gray-700 mb-2">
+                        Custom Headers (JSON)
+                    </label>
+                    <textarea id="custom_headers" name="custom_headers" rows="4"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder='{"X-Custom-Header": "value", "Authorization": "Bearer token"}'></textarea>
+                    <p class="mt-1 text-sm text-gray-500">Additional HTTP headers to include in requests</p>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Scanning Options Tab -->
+        <div id="tab-content-scanning" class="tab-content hidden">
+            <form id="scanning-form" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="max_depth" class="block text-sm font-medium text-gray-700 mb-2">
+                            Max Crawl Depth
+                        </label>
+                        <input type="number" id="max_depth" name="max_depth" 
+                               value="3" min="1" max="10"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Maximum depth for crawling internal links</p>
+                    </div>
+                    
+                    <div>
+                        <label for="max_pages" class="block text-sm font-medium text-gray-700 mb-2">
+                            Max Pages to Scan
+                        </label>
+                        <input type="number" id="max_pages" name="max_pages" 
+                               value="100" min="10" max="10000"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Maximum number of pages to crawl and scan</p>
+                    </div>
+                    
+                    <div>
+                        <label for="concurrent_requests" class="block text-sm font-medium text-gray-700 mb-2">
+                            Concurrent Requests
+                        </label>
+                        <input type="number" id="concurrent_requests" name="concurrent_requests" 
+                               value="5" min="1" max="20"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Number of concurrent HTTP requests</p>
+                    </div>
+                    
+                    <div>
+                        <label for="rate_limit" class="block text-sm font-medium text-gray-700 mb-2">
+                            Rate Limit (requests/second)
+                        </label>
+                        <input type="number" id="rate_limit" name="rate_limit" 
+                               value="10" min="1" max="100"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Maximum requests per second</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <h4 class="text-lg font-medium text-gray-800">Scope Control</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="allow_subdomains" class="flex items-center">
+                                <input type="checkbox" id="allow_subdomains" name="allow_subdomains" 
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Allow subdomains</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Include subdomains in scanning scope</p>
+                        </div>
+                        
+                        <div>
+                            <label for="follow_redirects" class="flex items-center">
+                                <input type="checkbox" id="follow_redirects" name="follow_redirects" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Follow redirects</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Automatically follow HTTP redirects</p>
+                        </div>
+                        
+                        <div>
+                            <label for="respect_robots_txt" class="flex items-center">
+                                <input type="checkbox" id="respect_robots_txt" name="respect_robots_txt" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Respect robots.txt</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Respect robots.txt directives</p>
+                        </div>
+                        
+                        <div>
+                            <label for="same_origin_only" class="flex items-center">
+                                <input type="checkbox" id="same_origin_only" name="same_origin_only" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Same origin only</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Restrict scanning to same origin</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="include_paths" class="block text-sm font-medium text-gray-700 mb-2">
+                        Include Paths (one per line)
+                    </label>
+                    <textarea id="include_paths" name="include_paths" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="/admin&#10;/api&#10;/user"></textarea>
+                    <p class="mt-1 text-sm text-gray-500">Specific paths to include in scanning (leave empty for all)</p>
+                </div>
+                
+                <div>
+                    <label for="exclude_paths" class="block text-sm font-medium text-gray-700 mb-2">
+                        Exclude Paths (one per line)
+                    </label>
+                    <textarea id="exclude_paths" name="exclude_paths" rows="3"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder="/logout&#10;/static&#10;/images"></textarea>
+                    <p class="mt-1 text-sm text-gray-500">Paths to exclude from scanning</p>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Security Checks Tab -->
+        <div id="tab-content-security" class="tab-content hidden">
+            <form id="security-form" class="space-y-6">
+                <div class="space-y-4">
+                    <h4 class="text-lg font-medium text-gray-800">Vulnerability Checks</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="enable_sql_injection" class="flex items-center">
+                                <input type="checkbox" id="enable_sql_injection" name="enable_sql_injection" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">SQL Injection</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Detect SQL injection vulnerabilities</p>
+                        </div>
+                        
+                        <div>
+                            <label for="enable_xss" class="flex items-center">
+                                <input type="checkbox" id="enable_xss" name="enable_xss" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">Cross-Site Scripting (XSS)</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Detect reflected XSS vulnerabilities</p>
+                        </div>
+                        
+                        <div>
+                            <label for="enable_csrf" class="flex items-center">
+                                <input type="checkbox" id="enable_csrf" name="enable_csrf" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">CSRF Protection</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Check for missing CSRF protection</p>
+                        </div>
+                        
+                        <div>
+                            <label for="enable_tls" class="flex items-center">
+                                <input type="checkbox" id="enable_tls" name="enable_tls" checked
+                                       class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">SSL/TLS Issues</span>
+                            </label>
+                            <p class="mt-1 text-sm text-gray-500">Check SSL/TLS configuration</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <h4 class="text-lg font-medium text-gray-800">Check Options</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="max_payloads_per_param" class="block text-sm font-medium text-gray-700 mb-2">
+                                Max Payloads per Parameter
+                            </label>
+                            <input type="number" id="max_payloads_per_param" name="max_payloads_per_param" 
+                                   value="10" min="1" max="50"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="mt-1 text-sm text-gray-500">Maximum test payloads per parameter</p>
+                        </div>
+                        
+                        <div>
+                            <label for="confidence_threshold" class="block text-sm font-medium text-gray-700 mb-2">
+                                Confidence Threshold (%)
+                            </label>
+                            <input type="number" id="confidence_threshold" name="confidence_threshold" 
+                                   value="70" min="0" max="100"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <p class="mt-1 text-sm text-gray-500">Minimum confidence level for findings</p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Advanced Tab -->
+        <div id="tab-content-advanced" class="tab-content hidden">
+            <form id="advanced-form" class="space-y-6">
+                <div class="space-y-4">
+                    <h4 class="text-lg font-medium text-gray-800">Proxy Configuration</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="proxy_url" class="block text-sm font-medium text-gray-700 mb-2">
+                                Proxy URL
+                            </label>
+                            <input type="url" id="proxy_url" name="proxy_url" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="http://proxy:port or socks5://proxy:port">
+                            <p class="mt-1 text-sm text-gray-500">HTTP/SOCKS proxy for requests</p>
+                        </div>
+                        
+                        <div>
+                            <label for="proxy_auth" class="block text-sm font-medium text-gray-700 mb-2">
+                                Proxy Authentication
+                            </label>
+                            <input type="text" id="proxy_auth" name="proxy_auth" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="username:password">
+                            <p class="mt-1 text-sm text-gray-500">Proxy authentication credentials</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-4">
+                    <h4 class="text-lg font-medium text-gray-800">Authentication</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="auth_type" class="block text-sm font-medium text-gray-700 mb-2">
+                                Authentication Type
+                            </label>
+                            <select id="auth_type" name="auth_type" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="">None</option>
+                                <option value="basic">Basic Auth</option>
+                                <option value="bearer">Bearer Token</option>
+                                <option value="cookie">Cookie-based</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="auth_credentials" class="block text-sm font-medium text-gray-700 mb-2">
+                                Credentials
+                            </label>
+                            <input type="text" id="auth_credentials" name="auth_credentials" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="username:password or token">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="custom_payloads" class="block text-sm font-medium text-gray-700 mb-2">
+                        Custom Payloads (JSON)
+                    </label>
+                    <textarea id="custom_payloads" name="custom_payloads" rows="6"
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                              placeholder='{"sql_injection": ["custom1", "custom2"], "xss": ["<script>alert(1)</script>"]}'></textarea>
+                    <p class="mt-1 text-sm text-gray-500">Custom test payloads for vulnerability detection</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Action Buttons -->
+<div class="flex justify-center space-x-4 mb-8">
+    <button onclick="saveConfiguration()" class="bg-blue-500 text-white px-8 py-3 rounded-lg hover:bg-blue-600 transition-colors font-medium">
+        <i class="fas fa-save mr-2"></i>Save Configuration
+    </button>
+    
+    <button onclick="loadConfiguration()" class="bg-gray-500 text-white px-8 py-3 rounded-lg hover:bg-gray-600 transition-colors font-medium">
+        <i class="fas fa-upload mr-2"></i>Load Configuration
+    </button>
+    
+    <button onclick="resetToDefaults()" class="bg-red-500 text-white px-8 py-3 rounded-lg hover:bg-red-600 transition-colors font-medium">
+        <i class="fas fa-undo mr-2"></i>Reset to Defaults
+    </button>
+</div>
+
+<!-- Preset Configurations -->
+<div class="bg-white rounded-2xl shadow-lg p-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-preset-browser text-blue-500 mr-2"></i>Preset Configurations
+    </h3>
+    
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button onclick="loadPreset('quick')" class="text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+            <h4 class="font-medium text-gray-900 mb-2">Quick Scan</h4>
+            <p class="text-sm text-gray-600">Fast scan with basic checks, suitable for initial assessment</p>
+        </button>
+        
+        <button onclick="loadPreset('comprehensive')" class="text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+            <h4 class="font-medium text-gray-900 mb-2">Comprehensive</h4>
+            <p class="text-sm text-gray-600">Thorough scan with all checks enabled, may take longer</p>
+        </button>
+        
+        <button onclick="loadPreset('stealth')" class="text-left p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+            <h4 class="font-medium text-gray-900 mb-2">Stealth Mode</h4>
+            <p class="text-sm text-gray-600">Slow, quiet scanning to avoid detection</p>
+        </button>
+    </div>
+</div>
+
+<!-- Success/Error Messages -->
+<div id="message-container" class="fixed top-4 right-4 z-50 hidden">
+    <div id="message-content" class="p-4 rounded-lg shadow-lg max-w-md">
+        <div class="flex items-center">
+            <i id="message-icon" class="mr-3 text-xl"></i>
+            <div>
+                <h4 id="message-title" class="font-medium"></h4>
+                <p id="message-text" class="text-sm"></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let currentTab = 'general';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadSavedConfiguration();
+    showTab('general');
+});
+
+function showTab(tabName) {
+    // Hide all tab contents
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.add('hidden');
+    });
+    
+    // Remove active class from all tab buttons
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.classList.remove('active', 'border-blue-500', 'text-blue-600');
+        button.classList.add('border-transparent', 'text-gray-500');
+    });
+    
+    // Show selected tab content
+    document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+    
+    // Activate selected tab button
+    const activeButton = document.getElementById(`tab-${tabName}`);
+    activeButton.classList.add('active', 'border-blue-500', 'text-blue-600');
+    activeButton.classList.remove('border-transparent', 'text-gray-500');
+    
+    currentTab = tabName;
+}
+
+function saveConfiguration() {
+    const config = {
+        general: getFormData('general-form'),
+        scanning: getFormData('scanning-form'),
+        security: getFormData('security-form'),
+        advanced: getFormData('advanced-form')
+    };
+    
+    // Save to localStorage
+    localStorage.setItem('websec-scanner-config', JSON.stringify(config));
+    
+    // Save to backend (if available)
+    fetch('/api/config/save', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(config)
+    }).then(response => {
+        if (response.ok) {
+            showMessage('success', 'Configuration Saved', 'Your scanner configuration has been saved successfully.');
+        } else {
+            showMessage('error', 'Save Failed', 'Failed to save configuration to backend.');
+        }
+    }).catch(error => {
+        console.error('Error saving configuration:', error);
+        showMessage('warning', 'Partial Save', 'Configuration saved locally but failed to save to backend.');
+    });
+}
+
+function loadConfiguration() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,.yaml,.yml';
+    
+    input.onchange = function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const config = JSON.parse(e.target.result);
+                    applyConfiguration(config);
+                    showMessage('success', 'Configuration Loaded', 'Configuration file loaded successfully.');
+                } catch (error) {
+                    showMessage('error', 'Invalid File', 'Please select a valid JSON configuration file.');
+                }
+            };
+            reader.readAsText(file);
+        }
+    };
+    
+    input.click();
+}
+
+function loadSavedConfiguration() {
+    const saved = localStorage.getItem('websec-scanner-config');
+    if (saved) {
+        try {
+            const config = JSON.parse(saved);
+            applyConfiguration(config);
+        } catch (error) {
+            console.error('Error loading saved configuration:', error);
+        }
+    }
+}
+
+function applyConfiguration(config) {
+    if (config.general) {
+        setFormData('general-form', config.general);
+    }
+    if (config.scanning) {
+        setFormData('scanning-form', config.scanning);
+    }
+    if (config.security) {
+        setFormData('security-form', config.security);
+    }
+    if (config.advanced) {
+        setFormData('advanced-form', config.advanced);
+    }
+}
+
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all configuration to default values?')) {
+        const defaultConfig = {
+            general: {
+                user_agent: 'WebSec Scanner/1.0',
+                timeout: 30,
+                max_retries: 3,
+                delay_between_requests: 100,
+                custom_headers: ''
+            },
+            scanning: {
+                max_depth: 3,
+                max_pages: 100,
+                concurrent_requests: 5,
+                rate_limit: 10,
+                allow_subdomains: false,
+                follow_redirects: true,
+                respect_robots_txt: true,
+                same_origin_only: true,
+                include_paths: '',
+                exclude_paths: ''
+            },
+            security: {
+                enable_sql_injection: true,
+                enable_xss: true,
+                enable_csrf: true,
+                enable_tls: true,
+                max_payloads_per_param: 10,
+                confidence_threshold: 70
+            },
+            advanced: {
+                proxy_url: '',
+                proxy_auth: '',
+                auth_type: '',
+                auth_credentials: '',
+                custom_payloads: ''
+            }
+        };
+        
+        applyConfiguration(defaultConfig);
+        showMessage('success', 'Reset Complete', 'Configuration has been reset to default values.');
+    }
+}
+
+function loadPreset(presetName) {
+    const presets = {
+        quick: {
+            scanning: { max_depth: 2, max_pages: 50, concurrent_requests: 3, rate_limit: 5 },
+            security: { max_payloads_per_param: 5, confidence_threshold: 80 }
+        },
+        comprehensive: {
+            scanning: { max_depth: 5, max_pages: 500, concurrent_requests: 10, rate_limit: 15 },
+            security: { max_payloads_per_param: 20, confidence_threshold: 60 }
+        },
+        stealth: {
+            scanning: { max_depth: 2, max_pages: 100, concurrent_requests: 1, rate_limit: 2, delay_between_requests: 500 },
+            security: { max_payloads_per_param: 8, confidence_threshold: 75 }
+        }
+    };
+    
+    if (presets[presetName]) {
+        applyConfiguration(presets[presetName]);
+        showMessage('success', 'Preset Loaded', `${presetName.charAt(0).toUpperCase() + presetName.slice(1)} preset configuration applied.`);
+    }
+}
+
+function getFormData(formId) {
+    const form = document.getElementById(formId);
+    const formData = new FormData(form);
+    const data = {};
+    
+    for (let [key, value] of formData.entries()) {
+        if (form.elements[key].type === 'checkbox') {
+            data[key] = form.elements[key].checked;
+        } else {
+            data[key] = value;
+        }
+    }
+    
+    return data;
+}
+
+function setFormData(formId, data) {
+    const form = document.getElementById(formId);
+    
+    Object.keys(data).forEach(key => {
+        const element = form.elements[key];
+        if (element) {
+            if (element.type === 'checkbox') {
+                element.checked = data[key];
+            } else {
+                element.value = data[key];
+            }
+        }
+    });
+}
+
+function showMessage(type, title, text) {
+    const container = document.getElementById('message-container');
+    const content = document.getElementById('message-content');
+    const icon = document.getElementById('message-icon');
+    const messageTitle = document.getElementById('message-title');
+    const messageText = document.getElementById('message-text');
+    
+    // Set message content
+    messageTitle.textContent = title;
+    messageText.textContent = text;
+    
+    // Set icon and colors based on type
+    const colors = {
+        success: { bg: 'bg-green-500', icon: 'fa-check-circle', text: 'text-green-500' },
+        error: { bg: 'bg-red-500', icon: 'fa-exclamation-triangle', text: 'text-red-500' },
+        warning: { bg: 'bg-yellow-500', icon: 'fa-exclamation-triangle', text: 'text-yellow-500' }
+    };
+    
+    const colorScheme = colors[type] || colors.success;
+    content.className = `p-4 rounded-lg shadow-lg max-w-md ${colorScheme.bg} text-white`;
+    icon.className = `mr-3 text-xl fas ${colorScheme.icon}`;
+    
+    // Show message
+    container.classList.remove('hidden');
+    
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        container.classList.add('hidden');
+    }, 5000);
+}
+
+// Auto-save configuration when forms change
+document.addEventListener('change', function(event) {
+    if (event.target.form && event.target.form.id.includes('-form')) {
+        // Debounce auto-save
+        clearTimeout(window.autoSaveTimeout);
+        window.autoSaveTimeout = setTimeout(() => {
+            saveConfiguration();
+        }, 1000);
+    }
+});
+</script>
+{% endblock %}

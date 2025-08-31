@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+
+{% block title %}Scan Results - WebSec Scanner{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="bg-white rounded-2xl p-6 shadow-lg mb-6">
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-search text-blue-500 mr-3"></i>Scan Results
+            </h1>
+            <div class="flex items-center space-x-4 text-gray-600">
+                <span><i class="fas fa-globe mr-2"></i>{{ scan.target }}</span>
+                <span><i class="fas fa-calendar mr-2"></i>{{ scan.start_time }}</span>
+                <span><i class="fas fa-clock mr-2"></i>{{ scan.duration }}s</span>
+                <span><i class="fas fa-file-alt mr-2"></i>{{ scan.pages_scanned }} pages</span>
+            </div>
+        </div>
+        <div class="flex space-x-3">
+            <button onclick="exportReport('json')" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                <i class="fas fa-download mr-2"></i>Export JSON
+            </button>
+            <button onclick="exportReport('html')" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                <i class="fas fa-file-html mr-2"></i>Export HTML
+            </button>
+            <button onclick="exportReport('csv')" class="bg-purple-500 text-white px-4 py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                <i class="fas fa-file-csv mr-2"></i>Export CSV
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-red-500">
+        <div class="flex items-center">
+            <div class="bg-red-100 p-3 rounded-lg">
+                <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-sm font-medium text-gray-500">Critical</h3>
+                <p class="text-2xl font-bold text-red-600" id="critical-count">0</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-orange-500">
+        <div class="flex items-center">
+            <div class="bg-orange-100 p-3 rounded-lg">
+                <i class="fas fa-exclamation-circle text-orange-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-sm font-medium text-gray-500">High</h3>
+                <p class="text-2xl font-bold text-orange-600" id="high-count">0</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-yellow-500">
+        <div class="flex items-center">
+            <div class="bg-yellow-100 p-3 rounded-lg">
+                <i class="fas fa-exclamation text-yellow-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-sm font-medium text-gray-500">Medium</h3>
+                <p class="text-2xl font-bold text-yellow-600" id="medium-count">0</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-xl p-6 shadow-lg border-l-4 border-green-500">
+        <div class="flex items-center">
+            <div class="bg-green-100 p-3 rounded-lg">
+                <i class="fas fa-info-circle text-green-600 text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-sm font-medium text-gray-500">Low</h3>
+                <p class="text-2xl font-bold text-green-600" id="low-count">0</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters and Search -->
+<div class="bg-white rounded-2xl p-6 shadow-lg mb-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+            <div class="relative">
+                <input type="text" id="search-input" placeholder="Search vulnerabilities..." 
+                       class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            </div>
+            
+            <select id="severity-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+            
+            <select id="type-filter" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="">All Types</option>
+                <option value="sql_injection">SQL Injection</option>
+                <option value="xss">Cross-Site Scripting</option>
+                <option value="csrf">CSRF</option>
+                <option value="tls_issues">SSL/TLS Issues</option>
+            </select>
+        </div>
+        
+        <div class="flex items-center space-x-2">
+            <span class="text-sm text-gray-600">Sort by:</span>
+            <select id="sort-by" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                <option value="severity">Severity</option>
+                <option value="type">Type</option>
+                <option value="url">URL</option>
+                <option value="confidence">Confidence</option>
+            </select>
+            <button id="sort-direction" class="p-2 border border-gray-300 rounded-lg hover:bg-gray-50" onclick="toggleSortDirection()">
+                <i class="fas fa-sort-amount-down"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Findings List -->
+<div class="bg-white rounded-2xl shadow-lg">
+    <div class="p-6 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-800">
+            <i class="fas fa-list text-blue-500 mr-2"></i>Vulnerability Findings
+            <span class="text-sm font-normal text-gray-500 ml-2">(<span id="findings-count">0</span> total)</span>
+        </h3>
+    </div>
+    
+    <div id="findings-list" class="divide-y divide-gray-200">
+        <!-- Findings will be populated by JavaScript -->
+    </div>
+    
+    <!-- Loading State -->
+    <div id="loading-state" class="text-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <p class="text-gray-600">Loading scan results...</p>
+    </div>
+    
+    <!-- Empty State -->
+    <div id="empty-state" class="text-center py-12 hidden">
+        <i class="fas fa-shield-alt text-6xl text-green-500 mb-4"></i>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">No Vulnerabilities Found!</h3>
+        <p class="text-gray-600 mb-4">Great job! Your application appears to be secure against the tested vulnerabilities.</p>
+        <div class="flex justify-center space-x-4">
+            <button onclick="window.location.href='/scan'" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                <i class="fas fa-search mr-2"></i>Run Another Scan
+            </button>
+            <button onclick="window.location.href='/dashboard'" class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                <i class="fas fa-chart-bar mr-2"></i>View Dashboard
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Vulnerability Detail Modal -->
+<div id="vuln-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-screen overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-start">
+                    <h3 class="text-xl font-semibold text-gray-800" id="modal-title">Vulnerability Details</h3>
+                    <button onclick="closeVulnModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6" id="modal-content">
+                <!-- Modal content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let findings = [];
+let filteredFindings = [];
+let sortDirection = 'desc';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadScanResults();
+    setupEventListeners();
+});
+
+function setupEventListeners() {
+    // Search input
+    document.getElementById('search-input').addEventListener('input', filterFindings);
+    
+    // Filters
+    document.getElementById('severity-filter').addEventListener('change', filterFindings);
+    document.getElementById('type-filter').addEventListener('change', filterFindings);
+    
+    // Sort
+    document.getElementById('sort-by').addEventListener('change', sortFindings);
+}
+
+function loadScanResults() {
+    const scanId = window.location.pathname.split('/').pop();
+    
+    // Show loading state
+    document.getElementById('loading-state').classList.remove('hidden');
+    document.getElementById('findings-list').innerHTML = '';
+    
+    // Fetch scan results from API
+    fetch(`/api/results/${scanId}`)
+        .then(response => response.json())
+        .then(data => {
+            findings = data.findings || [];
+            filteredFindings = [...findings];
+            
+            updateSummaryCards();
+            renderFindings();
+            
+            // Hide loading state
+            document.getElementById('loading-state').classList.add('hidden');
+            
+            // Show empty state if no findings
+            if (findings.length === 0) {
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading scan results:', error);
+            document.getElementById('loading-state').classHTML = `
+                <div class="text-center py-12">
+                    <i class="fas fa-exclamation-triangle text-6xl text-red-500 mb-4"></i>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Error Loading Results</h3>
+                    <p class="text-gray-600 mb-4">Failed to load scan results. Please try again.</p>
+                    <button onclick="loadScanResults()" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                        <i class="fas fa-redo mr-2"></i>Retry
+                    </button>
+                </div>
+            `;
+        });
+}
+
+function updateSummaryCards() {
+    const counts = {
+        critical: 0,
+        high: 0,
+        medium: 0,
+        low: 0
+    };
+    
+    findings.forEach(finding => {
+        counts[finding.severity.toLowerCase()]++;
+    });
+    
+    document.getElementById('critical-count').textContent = counts.critical;
+    document.getElementById('high-count').textContent = counts.high;
+    document.getElementById('medium-count').textContent = counts.medium;
+    document.getElementById('low-count').textContent = counts.low;
+}
+
+function filterFindings() {
+    const searchTerm = document.getElementById('search-input').value.toLowerCase();
+    const severityFilter = document.getElementById('severity-filter').value;
+    const typeFilter = document.getElementById('type-filter').value;
+    
+    filteredFindings = findings.filter(finding => {
+        const matchesSearch = !searchTerm || 
+            finding.title.toLowerCase().includes(searchTerm) ||
+            finding.description.toLowerCase().includes(searchTerm) ||
+            finding.url.toLowerCase().includes(searchTerm);
+        
+        const matchesSeverity = !severityFilter || finding.severity.toLowerCase() === severityFilter;
+        const matchesType = !typeFilter || finding.type.toLowerCase() === typeFilter;
+        
+        return matchesSearch && matchesSeverity && matchesType;
+    });
+    
+    renderFindings();
+}
+
+function sortFindings() {
+    const sortBy = document.getElementById('sort-by').value;
+    
+    filteredFindings.sort((a, b) => {
+        let aVal, bVal;
+        
+        switch (sortBy) {
+            case 'severity':
+                const severityOrder = { 'critical': 4, 'high': 3, 'medium': 2, 'low': 1 };
+                aVal = severityOrder[a.severity.toLowerCase()] || 0;
+                bVal = severityOrder[b.severity.toLowerCase()] || 0;
+                break;
+            case 'type':
+                aVal = a.type.toLowerCase();
+                bVal = b.type.toLowerCase();
+                break;
+            case 'url':
+                aVal = a.url.toLowerCase();
+                bVal = b.url.toLowerCase();
+                break;
+            case 'confidence':
+                aVal = a.confidence || 0;
+                bVal = b.confidence || 0;
+                break;
+            default:
+                return 0;
+        }
+        
+        if (sortDirection === 'asc') {
+            return aVal > bVal ? 1 : -1;
+        } else {
+            return aVal < bVal ? 1 : -1;
+        }
+    });
+    
+    renderFindings();
+}
+
+function toggleSortDirection() {
+    sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+    const button = document.getElementById('sort-direction');
+    button.innerHTML = sortDirection === 'asc' ? 
+        '<i class="fas fa-sort-amount-up"></i>' : 
+        '<i class="fas fa-sort-amount-down"></i>';
+    sortFindings();
+}
+
+function renderFindings() {
+    const findingsList = document.getElementById('findings-list');
+    const findingsCount = document.getElementById('findings-count');
+    
+    findingsCount.textContent = filteredFindings.length;
+    
+    if (filteredFindings.length === 0) {
+        findingsList.innerHTML = `
+            <div class="text-center py-12">
+                <i class="fas fa-search text-6xl text-gray-400 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">No Findings Match Filters</h3>
+                <p class="text-gray-600">Try adjusting your search criteria or filters.</p>
+            </div>
+        `;
+        return;
+    }
+    
+    findingsList.innerHTML = filteredFindings.map(finding => createFindingElement(finding)).join('');
+}
+
+function createFindingElement(finding) {
+    const severityColors = {
+        'critical': 'border-red-500 bg-red-50',
+        'high': 'border-orange-500 bg-orange-50',
+        'medium': 'border-yellow-500 bg-yellow-50',
+        'low': 'border-green-500 bg-green-50'
+    };
+    
+    const severityIcons = {
+        'critical': 'fa-exclamation-triangle',
+        'high': 'fa-exclamation-circle',
+        'medium': 'fa-exclamation',
+        'low': 'fa-info-circle'
+    };
+    
+    const severityColor = severityColors[finding.severity.toLowerCase()] || 'border-gray-500 bg-gray-50';
+    const severityIcon = severityIcons[finding.severity.toLowerCase()] || 'fa-info-circle';
+    
+    return `
+        <div class="p-6 hover:bg-gray-50 transition-colors cursor-pointer" onclick="showVulnDetails('${finding.id}')">
+            <div class="flex items-start justify-between">
+                <div class="flex-1">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="px-3 py-1 text-sm font-medium rounded-full ${severityColor}">
+                            <i class="fas ${severityIcon} mr-2"></i>${finding.severity.toUpperCase()}
+                        </span>
+                        <span class="px-3 py-1 text-sm bg-blue-100 text-blue-800 rounded-full">
+                            ${finding.type.replace('_', ' ').toUpperCase()}
+                        </span>
+                        ${finding.confidence ? `<span class="px-3 py-1 text-sm bg-purple-100 text-purple-800 rounded-full">${finding.confidence}% Confidence</span>` : ''}
+                    </div>
+                    
+                    <h4 class="text-lg font-semibold text-gray-900 mb-2">${finding.title}</h4>
+                    <p class="text-gray-600 mb-3">${finding.description}</p>
+                    
+                    <div class="flex items-center space-x-4 text-sm text-gray-500">
+                        <span><i class="fas fa-link mr-1"></i>${finding.url}</span>
+                        ${finding.parameter ? `<span><i class="fas fa-code mr-1"></i>Parameter: ${finding.parameter}</span>` : ''}
+                        ${finding.evidence ? `<span><i class="fas fa-search mr-1"></i>Evidence Available</span>` : ''}
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-2 text-gray-400">
+                    <i class="fas fa-chevron-right"></i>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function showVulnDetails(findingId) {
+    const finding = findings.find(f => f.id === findingId);
+    if (!finding) return;
+    
+    const modal = document.getElementById('vuln-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalContent = document.getElementById('modal-content');
+    
+    modalTitle.textContent = finding.title;
+    
+    modalContent.innerHTML = `
+        <div class="space-y-6">
+            <!-- Basic Information -->
+            <div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-3">Basic Information</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Severity</label>
+                        <p class="mt-1 text-sm text-gray-900">${finding.severity}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Type</label>
+                        <p class="mt-1 text-sm text-gray-900">${finding.type.replace('_', ' ')}</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Confidence</label>
+                        <p class="mt-1 text-sm text-gray-900">${finding.confidence || 'N/A'}%</p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">CWE ID</label>
+                        <p class="mt-1 text-sm text-gray-900">${finding.cwe_id || 'N/A'}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- URL and Parameter -->
+            <div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-3">Location</h4>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">URL</label>
+                        <p class="mt-1 text-sm text-gray-900 break-all">${finding.url}</p>
+                    </div>
+                    ${finding.parameter ? `
+                    <div>
+                        <label class="block text-sm font-medium text-gray-600">Parameter</label>
+                        <p class="mt-1 text-sm text-gray-900">${finding.parameter}</p>
+                    </div>
+                    ` : ''}
+                </div>
+            </div>
+            
+            <!-- Evidence -->
+            ${finding.evidence ? `
+            <div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-3">Evidence</h4>
+                <div class="bg-gray-100 p-4 rounded-lg">
+                    <pre class="text-sm text-gray-800 whitespace-pre-wrap">${finding.evidence}</pre>
+                </div>
+            </div>
+            ` : ''}
+            
+            <!-- Recommendation -->
+            <div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-3">Recommendation</h4>
+                <p class="text-gray-700">${finding.recommendation}</p>
+            </div>
+            
+            <!-- Additional Details -->
+            ${finding.owasp_category ? `
+            <div>
+                <h4 class="text-lg font-semibold text-gray-800 mb-3">OWASP Category</h4>
+                <p class="text-gray-700">${finding.owasp_category}</p>
+            </div>
+            ` : ''}
+        </div>
+    `;
+    
+    modal.classList.remove('hidden');
+}
+
+function closeVulnModal() {
+    document.getElementById('vuln-modal').classList.add('hidden');
+}
+
+function exportReport(format) {
+    const scanId = window.location.pathname.split('/').pop();
+    const url = `/api/export/${scanId}?format=${format}`;
+    
+    // Create a temporary link to trigger download
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `scan-results-${scanId}.${format}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Close modal when clicking outside
+document.addEventListener('click', function(event) {
+    const modal = document.getElementById('vuln-modal');
+    if (event.target === modal) {
+        closeVulnModal();
+    }
+});
+
+// Close modal with Escape key
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeVulnModal();
+    }
+});
+</script>
+{% endblock %}
